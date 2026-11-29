@@ -239,9 +239,11 @@ stateTemplates:
   schema:
     type: object
     title: 当前时间
+    description: 第1天为月曜日；每推进一天，weekday按 月曜日→火曜日→水曜日→木曜日→金曜日→土曜日→日曜日 循环。
     additionalProperties: false
     required:
     - day
+    - weekday
     - hour
     - minute
     properties:
@@ -249,6 +251,17 @@ stateTemplates:
         type: integer
         minimum: 1
         title: 第几天
+      weekday:
+        type: string
+        enum:
+        - 月曜日
+        - 火曜日
+        - 水曜日
+        - 木曜日
+        - 金曜日
+        - 土曜日
+        - 日曜日
+        title: 七曜日
       hour:
         type: integer
         minimum: 0
@@ -261,6 +274,7 @@ stateTemplates:
         title: 分钟
   initial:
     day: 1
+    weekday: 月曜日
     hour: 19
     minute: 0
 - id: world.location
@@ -446,7 +460,7 @@ timelineComponentMounts:
       entityId: sato_nagi
   initial:
     name: 佐藤凪
-    age: 16
+    age: 18
     role: 佐藤大地的妹妹 / 外来者
     faction: 外来者
     summary: 体弱敏感的少女，已经察觉秩聖町的异常，却不敢把恐惧说出口。

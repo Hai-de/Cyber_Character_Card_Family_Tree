@@ -480,6 +480,35 @@
       line-height: 1.7;
     }
 
+    .shadow-point {
+      position: relative;
+      padding-left: 11px;
+    }
+
+    .shadow-point::before {
+      content: "·";
+      position: absolute;
+      left: 1px;
+      color: var(--crimson-bright);
+    }
+
+    .shadow-card.is-blocked,
+    .shadow-card.is-blocked .shadow-title,
+    .shadow-card.is-blocked .shadow-desc {
+      text-decoration: line-through;
+      text-decoration-thickness: 1px;
+    }
+
+    .shadow-card.is-blocked,
+    .shadow-card.is-pure.is-blocked,
+    .shadow-card.is-blocked:hover,
+    .shadow-card.is-pure.is-blocked:hover {
+      border-color: var(--line);
+      background: rgba(23, 19, 22, 0.32);
+      color: var(--ink-dim);
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -1100,6 +1129,21 @@
           name: '脸盲......',
           en: 'Face Blindness',
           shadow: '无法提取脸部细节，能看见人脸，却无法从中辨认出稳定特征；熟悉的人和陌生人会变成相似的轮廓，只能依靠声音、衣着与情境来判断'
+        },
+        paraplegia: {
+          name: '下肢瘫痪',
+          en: 'Paraplegia',
+          shadow: '轮？坐在轮椅上也要来这种地方？'
+        },
+        deepCover: {
+          name: '无间道',
+          en: 'Deep Cover',
+          points: [
+            '你曾秘密加入过一个声称为了正义的组织，只有上司知道你的真实身份',
+            '曾经的身份已经被社会抹掉；组织花费大量代价将你塑造成神月家族在外的后人，并为你安排了真实存在的生活痕迹',
+            '你的上司在进入这个地方后了无音讯……',
+            '你也许该考虑上司已经死亡……或者出现了其他意外'
+          ]
         }
       };
 
@@ -1170,7 +1214,10 @@
         '主角在来到公共食堂后发现这里极其热闹，并且在这个食堂内，所有位置都坐满了，唯有两个少女的身边一个人也没有，四人在这个位置坐了下来',
         '主角与佐藤兄妹、鸣海透在公共食堂与两位少女同桌时。刚坐下时，双方因彼此陌生而只维持着客套，桌上气氛略显不自然',
         '短暂的冷场后，今川灯里借着上菜和询问口味的由头先向两名未知少女搭话，主角顺势接过话头。绫小路華子先骄傲地报出自己的姓名与家世，众人也随后了解到了旁边的桐生理惠；在交流中，主角、鸣海透和佐藤兄妹也依次向两人介绍了自己的姓名与来意。几句客套与试探之后，众人终于完成了第一次相互认识',
-        '随着身份与来意逐渐摊开，众人因为一些原因产生了些许摩擦。饭局后半，突然出现的无人愿意解释的话题让气氛开始冷却下来，原本热络的欢迎显露出不太自然的一面'
+        '随着身份与来意逐渐摊开，众人因为一些原因产生了些许摩擦。饭局后半，突然出现的无人愿意解释的话题让气氛开始冷却下来，原本热络的欢迎显露出不太自然的一面',
+        '但很快众人就感觉不对劲，主角看到众人脸色红红的，并且感觉空气氛围开始快速炙热起来，这让主角想到了城市中那种在酒吧里面热情的感觉，但这里显然比升温更直接比太阳温度更猛烈，并且下半身不受控制的充血，主角不由自主地挺直身体想要维持自己文明人的样子，心中担忧幻想自己的脸是不是也相当糟糕，而当主角将注意力转向周围的时候发现了一个明显不对劲的事情，那就是周围的本地人已经开始了身体接触身体的亲热，主角可以明显看到本地人中已经有人的身体已经交缠在一起，衣衫不整......',
+        '鸣海透已经掏出相机不断咔咔咔拍照，佐藤已经走到他妹妹身边看着周围，今川灯在感慨着歌唱着一天中最享受身体快乐的一天即将来临，桐生理惠秉持强撑显然已经不是初次遭遇了......'
+
         
       ].join('\n');
 
@@ -1200,17 +1247,20 @@
         shadowFieldset.removeAttribute('aria-invalid');
       }
 
-      function appendShadowOption(key, trait, isPure, previous) {
+      function appendShadowOption(key, trait, isPure, previous, blocked = false) {
         const label = document.createElement('label');
-        label.className = 'shadow-card' + (isPure ? ' is-pure' : '');
-
+        label.className = 'shadow-card' + (isPure ? ' is-pure' : '') + (blocked ? ' is-blocked' : '');
+        if (blocked) {
+          label.setAttribute('aria-disabled', 'true');
+          label.title = '与身强体壮互斥';
+        }
         const input = document.createElement('input');
         input.className = 'shadow-input';
         input.type = 'radio';
         input.name = 'shadowTrait';
         input.value = key;
-        input.checked = previous === key;
-
+        input.checked = !blocked && previous === key;
+        input.disabled = blocked;
         const body = document.createElement('span');
         body.className = 'shadow-body';
 
@@ -1218,11 +1268,19 @@
         title.className = 'shadow-title';
         title.textContent = isPure ? trait.name : trait.name + '的阴暗面';
 
-        const desc = document.createElement('span');
-        desc.className = 'shadow-desc';
-        desc.textContent = trait.shadow;
+        body.append(title);
 
-        body.append(title, desc);
+        const details = Array.isArray(trait.points) && trait.points.length
+          ? trait.points
+          : [trait.shadow];
+        details.forEach((detail, index) => {
+          if (!detail) return;
+          const desc = document.createElement('span');
+          desc.className = 'shadow-desc' + (Array.isArray(trait.points) ? ' shadow-point' : '');
+          desc.textContent = detail;
+          body.append(desc);
+        });
+
         label.append(input, body);
         shadowOptions.append(label);
       }
@@ -1243,12 +1301,14 @@
           selected.forEach(key => appendShadowOption(key, TRAITS[key], false, previous));
         }
 
+        const powerfulSelected = selected.includes('powerful');
         const pureLabel = document.createElement('div');
         pureLabel.className = 'shadow-group-label';
         pureLabel.textContent = '纯粹负面特质';
         shadowOptions.append(pureLabel);
         Object.entries(PURE_NEGATIVE_TRAITS).forEach(([key, trait]) => {
-          appendShadowOption(key, trait, true, previous);
+          const blocked = key === 'paraplegia' && powerfulSelected;
+          appendShadowOption(key, trait, true, previous, blocked);
         });
       }
 
@@ -1338,13 +1398,17 @@
           const shadowKind = pureShadow ? ' — 纯粹负面特质' : '的阴暗面';
           lines.push('### ' + shadow.name + '/' + shadow.en + shadowKind);
           lines.push('');
-          lines.push(shadow.shadow);
+          if (Array.isArray(shadow.points) && shadow.points.length) {
+            shadow.points.forEach(point => lines.push('- ' + point));
+          } else {
+            lines.push(shadow.shadow || '');
+          }
           lines.push('');
         }
 
         lines.push(
           '## 后续写入 State 指引',
-          '1. 获取姓名、代词、城市、三项特质和一项负面特质',
+          '1. 根据上方提供的姓名、代词、城市、三项特质和一项负面特质',
           '2. 将三项特质分别写成 `trait_1`、`trait_2`、`trait_3`',
           '3. 写入 `negative_trait`',
           '4. 根据来源写入：',
@@ -1353,6 +1417,7 @@
           '5. 写入 `background_notes`',
           '6. 最后把 `completed` 设为 `true`',
           '7. 此后这组字段视为只读，不再随剧情更新',
+          '8. 只有完成写入主角的相关内容才会更新',
           '',
         );
 
