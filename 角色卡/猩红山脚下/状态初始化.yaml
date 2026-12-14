@@ -339,7 +339,7 @@ timelineComponentMounts:
       typeId: npc
       entityId: ayakouji_hanako
   initial:
-    name: 绫小路華子
+    name: 千问華子
     age: 20
     role: 瑞穗集团常务董事的千金
     faction: 瑞穗集团

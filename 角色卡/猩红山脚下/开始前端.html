@@ -509,6 +509,90 @@
       cursor: not-allowed;
       opacity: 0.5;
     }
+
+    .ending-details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(23, 19, 22, 0.35);
+      overflow: hidden;
+    }
+
+    .ending-details > summary {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      padding: 15px 16px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      list-style: none;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .ending-details > summary::-webkit-details-marker { display: none; }
+
+    .ending-details > summary::before {
+      content: "▸";
+      color: var(--crimson-bright);
+      font-size: 12px;
+      transition: transform 140ms ease;
+    }
+
+    .ending-details[open] > summary::before { transform: rotate(90deg); }
+
+    .ending-details > summary:hover { background: rgba(255, 255, 255, 0.025); color: var(--ink); }
+
+    .ending-details > summary:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: -2px;
+    }
+
+    .ending-details[open] > summary { border-bottom: 1px solid var(--line); }
+
+    .ending-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2vw, 1.3rem);
+      letter-spacing: 0.035em;
+    }
+
+    .ending-content { padding: 14px 16px 18px; }
+
+    .ending-content .section-note { margin: 0 0 15px; }
+
+    .ending-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px 15px;
+    }
+
+    .ending-grid textarea {
+      width: 100%;
+      min-height: 72px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: rgba(8, 6, 8, 0.52);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      line-height: 1.65;
+      resize: vertical;
+      transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .ending-grid textarea::placeholder { color: #71625f; opacity: 1; }
+
+    .ending-grid textarea:hover {
+      border-color: #4d3941;
+      background: rgba(12, 9, 11, 0.7);
+    }
+
+    .ending-grid textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+      border-color: var(--gold);
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -678,7 +762,8 @@
 
       .basic-grid,
       .trait-grid,
-      .shadow-grid { grid-template-columns: 1fr; }
+      .shadow-grid,
+      .ending-grid { grid-template-columns: 1fr; }
       .field.full { grid-column: auto; }
       .section-note { margin-left: 0; }
       .button-primary { width: 100%; }
@@ -933,6 +1018,48 @@
         </fieldset>
       </section>
 
+      <section class="section" aria-labelledby="endingHeading">
+        <details class="ending-details">
+          <summary id="endingHeading">
+            <span class="section-index" aria-hidden="true">04</span>
+            <span class="ending-title">角色结局 <span class="trait-en">可选</span></span>
+          </summary>
+          <div class="ending-content">
+            <p class="section-note">以下内容均为可选。填写后会进入最终文本作死亡方式</p>
+            <div class="ending-grid">
+              <div class="field">
+                <label class="field-label" for="ending-protagonist">主角</label>
+                <textarea id="ending-protagonist" name="ending_protagonist" data-ending-character="主角" rows="2" ></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ending-ayakouji-hanako">千问華子</label>
+                <textarea id="ending-ayakouji-hanako" name="ending_ayakouji_hanako" data-ending-character="千问華子" rows="2" ></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ending-imagawa-akari">今川灯里</label>
+                <textarea id="ending-imagawa-akari" name="ending_imagawa_akari" data-ending-character="今川灯里" rows="2" ></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ending-narumi-tooru">鸣海透</label>
+                <textarea id="ending-narumi-tooru" name="ending_narumi_tooru" data-ending-character="鸣海透" rows="2" ></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ending-kiryu-rie">桐生理惠</label>
+                <textarea id="ending-kiryu-rie" name="ending_kiryu_rie" data-ending-character="桐生理惠" rows="2" ></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ending-sato-nagi">佐藤凪</label>
+                <textarea id="ending-sato-nagi" name="ending_sato_nagi" data-ending-character="佐藤凪" rows="2" ></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ending-sato-daichi">佐藤大地</label>
+                <textarea id="ending-sato-daichi" name="ending_sato_daichi" data-ending-character="佐藤大地" rows="2" ></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
       <div class="actions">
         <button class="button button-primary" type="button" id="generateButton" disabled title="填写所有必填项并完成特质选择后可用">生成背景</button>
         <button class="button button-secondary" type="button" id="resetButton">清空重填</button>
@@ -1139,10 +1266,10 @@
           name: '无间道',
           en: 'Deep Cover',
           points: [
-            '你曾秘密加入过一个声称为了正义的组织，只有上司知道你的真实身份',
+            '你曾秘密加入过声称为了理性和正义的某个组织，只有你的上司知道你的真实身份并和你单线联系',
             '曾经的身份已经被社会抹掉；组织花费大量代价将你塑造成神月家族在外的后人，并为你安排了真实存在的生活痕迹',
-            '你的上司在进入这个地方后了无音讯……',
-            '你也许该考虑上司已经死亡……或者出现了其他意外'
+            '你的上司在进入这个地方后了无音讯……甚至没有认出彼此的方式',
+            '也许上司已经沦陷……或者出现了其他意外'
           ]
         }
       };
@@ -1211,11 +1338,11 @@
         '从主角抵达秩聖町开始，之后才展现环境湿热、电子信号失联、被本地人热情欢迎，偶然间听到其他人的交流知道了因为最近的天气原因让主角无法离开',
         '简单描述主角将行李整理好后开始思考自己来到这里的所见所闻，将环境描写直接用主角的感受总结省略所有的细节，主角自言自语觉得自己来到的这个环境感觉有点不对劲，随后突然被民宿的人敲门提醒到公共食堂吃饭的时间了，主角得知民宿不提供食物，需要主角自己前往公共食堂吃饭',
         '主角被人提醒后出门遇到了佐藤兄妹并彼此交谈得以初步互相认识，并由主角主动邀请一起去公共食堂吃饭，但鸣海透突然插话加入了交流，在一番自我介绍后众人才知道原来他是来这里实地采访，主角和佐藤兄妹又报了一次自己的名字让这个人知道，随后四人前往了公共食堂',
-        '主角在来到公共食堂后发现这里极其热闹，并且在这个食堂内，所有位置都坐满了，唯有两个少女的身边一个人也没有，四人在这个位置坐了下来',
-        '主角与佐藤兄妹、鸣海透在公共食堂与两位少女同桌时。刚坐下时，双方因彼此陌生而只维持着客套，桌上气氛略显不自然',
-        '短暂的冷场后，今川灯里借着上菜和询问口味的由头先向两名未知少女搭话，主角顺势接过话头。绫小路華子先骄傲地报出自己的姓名与家世，众人也随后了解到了旁边的桐生理惠；在交流中，主角、鸣海透和佐藤兄妹也依次向两人介绍了自己的姓名与来意。几句客套与试探之后，众人终于完成了第一次相互认识',
+        '主角和其他人在来到公共食堂后发现这里极其热闹，并且在这个食堂内，所有位置都坐满了，唯有两个少女的身边一个人也没有，四人在这个位置坐了下来',
+        '主角与佐藤兄妹、鸣海透在公共食堂只能与两位少女同桌时。刚坐下时，双方因彼此陌生而只维持着客套，桌上气氛略显不自然',
+        '短暂的冷场后，今川灯里借着上菜和询问口味的由头先向两名未知少女搭话，主角顺势接过话头。两个少女中的千问華子先骄傲地报出自己的姓名与家世，众人也随后通过交谈了解到了旁边的桐生理惠；在交流中，主角、鸣海透和佐藤兄妹也依次向两人介绍了自己的姓名与来意。几句客套与试探之后，众人终于完成了第一次相互认识',
         '随着身份与来意逐渐摊开，众人因为一些原因产生了些许摩擦。饭局后半，突然出现的无人愿意解释的话题让气氛开始冷却下来，原本热络的欢迎显露出不太自然的一面',
-        '但很快众人就感觉不对劲，主角看到众人脸色红红的，并且感觉空气氛围开始快速炙热起来，这让主角想到了城市中那种在酒吧里面热情的感觉，但这里显然比升温更直接比太阳温度更猛烈，并且下半身不受控制的充血，主角不由自主地挺直身体想要维持自己文明人的样子，心中担忧幻想自己的脸是不是也相当糟糕，而当主角将注意力转向周围的时候发现了一个明显不对劲的事情，那就是周围的本地人已经开始了身体接触身体的亲热，主角可以明显看到本地人中已经有人的身体已经交缠在一起，衣衫不整......',
+        '但很快就感觉不对劲，主角看到众人脸色红红的，并且感觉空气氛围开始快速充满情欲的方式炙热起来，这让主角想到了城市中那种在酒吧里面热情的感觉，甚至猜测接下来就是在酒吧中的群交现场，但这里显然比升温更直接比太阳温度更猛烈，并且下半身不受控制的充血，主角不由自主地挺直身体想要维持自己文明人的样子，心中担忧幻想自己的脸是不是也相当糟糕，而当主角将注意力转向周围的时候发现了一个明显不对劲的事情，那就是周围的本地人已经开始了身体接触身体的亲热，主角可以明显看到本地人中已经有人的身体已经交缠在一起，衣衫不整......',
         '鸣海透已经掏出相机不断咔咔咔拍照，佐藤已经走到他妹妹身边看着周围，今川灯在感慨着歌唱着一天中最享受身体快乐的一天即将来临，桐生理惠秉持强撑显然已经不是初次遭遇了......'
 
         
@@ -1270,13 +1397,12 @@
 
         body.append(title);
 
-        const details = Array.isArray(trait.points) && trait.points.length
-          ? trait.points
-          : [trait.shadow];
-        details.forEach((detail, index) => {
+        const hasPointDetails = isPure && Array.isArray(trait.points) && trait.points.length > 0;
+        const details = hasPointDetails ? trait.points : [trait.shadow];
+        details.forEach(detail => {
           if (!detail) return;
           const desc = document.createElement('span');
-          desc.className = 'shadow-desc' + (Array.isArray(trait.points) ? ' shadow-point' : '');
+          desc.className = 'shadow-desc' + (hasPointDetails ? ' shadow-point' : '');
           desc.textContent = detail;
           body.append(desc);
         });
@@ -1365,7 +1491,7 @@
         const shadow = shadowKey ? (TRAITS[shadowKey] || pureShadow) : undefined;
 
         const lines = [
-          '> 以下为玩家设定的角色档案。请把它作为本次故事的开局资料',
+          '> 以下为主角的档案。请把它作为本次故事的开局资料',
           ''
         ];
 
@@ -1398,12 +1524,36 @@
           const shadowKind = pureShadow ? ' — 纯粹负面特质' : '的阴暗面';
           lines.push('### ' + shadow.name + '/' + shadow.en + shadowKind);
           lines.push('');
-          if (Array.isArray(shadow.points) && shadow.points.length) {
-            shadow.points.forEach(point => lines.push('- ' + point));
+          if (pureShadow && Array.isArray(pureShadow.points) && pureShadow.points.length) {
+            pureShadow.points.forEach(point => lines.push('- ' + point));
           } else {
             lines.push(shadow.shadow || '');
           }
           lines.push('');
+        }
+
+        const endingLines = Array.from(form.querySelectorAll('[data-ending-character]'))
+          .map(field => ({
+            character: field.dataset.endingCharacter,
+            ending: field.value.trim()
+          }))
+          .filter(item => item.ending)
+          .map(item => {
+            const character = item.character === '主角'
+              ? '主角（' + (name || USER_MACRO) + '）'
+              : item.character;
+            return '- **' + character + '**：' + item.ending.replace(/\n/g, '\n  ');
+          });
+
+        if (endingLines.length) {
+          lines.push(
+            '## 角色结局预设',
+            '',
+            '> 以下是预先写入的死亡方式',
+            '',
+            endingLines.join('\n'),
+            ''
+          );
         }
 
         lines.push(
